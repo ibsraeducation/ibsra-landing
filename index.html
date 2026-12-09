@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IBSRA — Coming Soon</title>
+<meta name="description" content="IBSRA is coming soon. Join the list to be the first to know.">
+<style>
+  :root {
+    --navy: #132b43;
+    --gold: #e3c48a;
+    --gold-soft: #f3e6c9;
+    --muted: #9fb2c6;
+    --line: rgba(227, 196, 138, 0.14);
+    --blue: #3c6e9c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--navy);
+    color: var(--gold);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+
+  /* ---------- Background ---------- */
+  .orb {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+    filter: blur(100px);
+  }
+  .orb-1 { width: min(45vw, 620px); aspect-ratio: 1; top: -12%; left: -8%; background: var(--gold); opacity: .22; animation: drift1 26s ease-in-out infinite alternate; }
+  .orb-2 { width: min(40vw, 560px); aspect-ratio: 1; bottom: -14%; right: -6%; background: var(--blue); opacity: .3; animation: drift2 30s ease-in-out infinite alternate; }
+  @keyframes drift1 { from { transform: translate(0, 0); } to { transform: translate(8vw, 6vh); } }
+  @keyframes drift2 { from { transform: translate(0, 0); } to { transform: translate(-8vw, -6vh); } }
+
+  .cursor-light {
+    position: fixed; left: 0; top: 0; z-index: 0; pointer-events: none;
+    width: 460px; height: 460px; margin: -230px 0 0 -230px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(227,196,138,.30), rgba(227,196,138,.08) 45%, transparent 70%);
+    opacity: 0; transition: opacity .6s ease; will-change: transform;
+  }
+  body.moving .cursor-light { opacity: 1; }
+
+  /* ---------- Layout ---------- */
+  .wrap { position: relative; z-index: 1; }
+
+  header.nav {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px clamp(16px, 4vw, 48px);
+    background: var(--navy);
+    border-bottom: 1px solid var(--line);
+  }
+  .logo { height: 44px; aspect-ratio: 16 / 6; object-fit: cover; display: block; mix-blend-mode: lighten; }
+  .nav-btn {
+    text-decoration: none; font-size: 14px; letter-spacing: .12em; text-transform: uppercase;
+    padding: 12px 20px; border: 1px solid rgba(227,196,138,.4); border-radius: 999px;
+    transition: background .3s ease, color .3s ease;
+  }
+  .nav-btn:hover { background: var(--gold); color: var(--navy); }
+
+  .hero {
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+    padding: clamp(96px, 16vw, 160px) 24px clamp(64px, 10vw, 120px);
+    text-align: center;
+  }
+  h1 {
+    margin: 0; font-weight: 200; text-transform: uppercase; color: var(--gold);
+    font-size: clamp(2.2rem, 8vw, 4.5rem); letter-spacing: .3em;
+  }
+
+
+  .notify {
+    display: flex; flex-direction: column; align-items: center; gap: 20px;
+    padding: 0 24px clamp(64px, 10vw, 96px); text-align: center;
+  }
+  .notify h2 { margin: 0; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 300; color: var(--gold); }
+  .form { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .form input {
+    width: min(280px, 100%); height: 48px; padding: 0 20px;
+    border-radius: 999px; border: 1px solid rgba(227,196,138,.4);
+    background: rgba(255,255,255,.05); color: var(--gold-soft); font-size: 16px;
+    outline: none;
+  }
+  .form input:focus { border-color: var(--gold); }
+  .form button {
+    height: 48px; padding: 0 28px; border-radius: 999px; border: none;
+    background: var(--gold); color: var(--navy); font-size: 16px; font-weight: 600;
+    cursor: pointer; transition: opacity .3s ease;
+  }
+  .form button:hover { opacity: .85; }
+  .note { font-size: 14px; color: var(--muted); min-height: 1em; margin: 0; }
+
+  footer {
+    padding: 28px 48px; border-top: 1px solid var(--line);
+    text-align: center; font-size: 14px; color: var(--muted);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 760px) {
+  
+  @media (prefers-reduced-motion: reduce) {
+    .orb { animation: none; }
+    .cursor-light { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="cursor-light" id="light" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header class="nav">
+      <img class="logo" src="logo.jpg" alt="IBSRA">
+      <a class="nav-btn" href="#notify">Get notified</a>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Coming Soon</h1>
+      </section>
+
+      <section class="notify" id="notify">
+        <h2>Be the first to know</h2>
+        <form class="form" id="signup">
+          <label for="email" style="position:absolute;left:-9999px">Email address</label>
+          <input id="email" type="email" placeholder="you@example.com" required>
+          <button type="submit">Notify me</button>
+        </form>
+        <p class="note" id="note"></p>
+      </section>
+    </main>
+
+    <footer>© IBSRA</footer>
+  </div>
+
+  <script>
+    // Cursor light: follows the pointer while it moves, fades out after it stops.
+    const light = document.getElementById('light');
+    let timer;
+    addEventListener('pointermove', (e) => {
+      light.style.transform = `translate(${e.clientX}px, ${e.clientY + scrollY}px)`;
+      document.body.classList.add('moving');
+      clearTimeout(timer);
+      timer = setTimeout(() => document.body.classList.remove('moving'), 900);
+    });
+
+    // Signup: placeholder only, nothing is sent anywhere yet.
+    document.getElementById('signup').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('note').textContent = 'Thanks, we will be in touch.';
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>
