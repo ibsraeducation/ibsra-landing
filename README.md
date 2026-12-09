@@ -14,7 +14,10 @@ Then visit http://localhost:8000.
 
 ## Files
 
-- `index.html`: the whole page (HTML, CSS and JS in one file)
+- `index.html`, `style.css`, `app.js`: the page, styles and signup script
+- `config.js`: public Supabase URL and anon key
+- `robots.txt`: allows indexing
+- `supabase/`, `SETUP.md`: database table and notification function
 - `logo.png`: IBSRA logo (transparent background) used in the navbar
 
 ## Notes

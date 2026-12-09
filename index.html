@@ -3,101 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#132b43">
 <title>IBSRA — Coming Soon</title>
 <meta name="description" content="IBSRA is coming soon. Join the list to be the first to know.">
-<link rel="icon" href="logo.png">
-<style>
-  :root {
-    --navy: #132b43;
-    --gold: #e3c48a;
-    --gold-soft: #f3e6c9;
-    --muted: #9fb2c6;
-    --line: rgba(227, 196, 138, 0.14);
-    --blue: #3c6e9c;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    background: var(--navy);
-    color: var(--gold);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* ---------- Background ---------- */
-  .orb {
-    position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
-    filter: blur(100px);
-  }
-  .orb-1 { width: min(45vw, 620px); aspect-ratio: 1; top: -12%; left: -8%; background: var(--gold); opacity: .22; animation: drift1 26s ease-in-out infinite alternate; }
-  .orb-2 { width: min(40vw, 560px); aspect-ratio: 1; bottom: -14%; right: -6%; background: var(--blue); opacity: .3; animation: drift2 30s ease-in-out infinite alternate; }
-  @keyframes drift1 { from { transform: translate(0, 0); } to { transform: translate(8vw, 6vh); } }
-  @keyframes drift2 { from { transform: translate(0, 0); } to { transform: translate(-8vw, -6vh); } }
-
-  .cursor-light {
-    position: fixed; left: 0; top: 0; z-index: 0; pointer-events: none;
-    width: 460px; height: 460px; margin: -230px 0 0 -230px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(227,196,138,.30), rgba(227,196,138,.08) 45%, transparent 70%);
-    opacity: 0; transition: opacity .6s ease; will-change: transform;
-  }
-  body.moving .cursor-light { opacity: 1; }
-
-  /* ---------- Layout ---------- */
-  .wrap { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
-
-  header.nav {
-    display: flex; align-items: center; justify-content: flex-start;
-    padding: 20px clamp(16px, 4vw, 48px);
-    background: transparent;
-  }
-  .logo { height: 44px; width: auto; display: block; }
-
-  main {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: clamp(40px, 7vw, 72px); padding: 40px 24px 72px; text-align: center;
-  }
-  h1 {
-    margin: 0; font-weight: 200; text-transform: uppercase; color: var(--gold);
-    font-size: clamp(2.2rem, 8vw, 4.5rem); letter-spacing: .3em; padding-left: .3em;
-  }
-
-  /* ---------- Signup: heading + input + button on one line ---------- */
-  .notify {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
-    gap: 16px 28px;
-  }
-  .notify h2 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.75rem); font-weight: 300; color: var(--gold); white-space: nowrap; }
-  .form { display: flex; align-items: center; justify-content: center; gap: 12px; }
-  .form input {
-    width: 220px; height: 48px; padding: 0 20px;
-    border-radius: 999px; border: 1px solid rgba(227,196,138,.4);
-    background: rgba(255,255,255,.05); color: var(--gold-soft); font-size: 16px; outline: none;
-  }
-  .form input::placeholder { color: rgba(159,178,198,.7); }
-  .form input:focus { border-color: var(--gold); }
-  .form button {
-    height: 48px; padding: 0 28px; border-radius: 999px; border: none; white-space: nowrap;
-    background: var(--gold); color: var(--navy); font-size: 16px; font-weight: 600;
-    cursor: pointer; transition: opacity .3s ease;
-  }
-  .form button:hover { opacity: .85; }
-  .note { flex-basis: 100%; font-size: 14px; color: var(--muted); min-height: 1.2em; margin: 0; }
-
-  footer {
-    padding: 24px 48px; border-top: 1px solid var(--line);
-    text-align: center; font-size: 14px; color: var(--muted);
-  }
-
-  /* ---------- Responsive ---------- */
-  @media (max-width: 720px) {
-  
-  @media (prefers-reduced-motion: reduce) {
-    .orb { animation: none; }
-    .cursor-light { transition: none; }
-  }
-</style>
+<meta property="og:type" content="website">
+<meta property="og:title" content="IBSRA — Coming Soon">
+<meta property="og:description" content="Join the list to be the first to know.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="orb orb-1" aria-hidden="true"></div>
@@ -106,22 +22,24 @@
 
   <div class="wrap">
     <header class="nav">
-      <img class="logo" src="logo.png" alt="IBSRA">
+      <img class="logo" src="logo.png" alt="IBSRA" width="150" height="44">
     </header>
 
     <main>
       <h1>Coming Soon</h1>
 
-      <section class="notify" id="notify">
-        <h2>Be the first to know</h2>
-        <form class="form" id="signup">
-          <label for="name" style="position:absolute;left:-9999px">Your name</label>
+      <section class="notify" id="notify" aria-labelledby="notify-title">
+        <h2 id="notify-title">Be the first to know</h2>
+        <form class="form" id="signup" novalidate>
+          <label for="name" class="sr-only">Your name</label>
           <input id="name" name="name" type="text" placeholder="Your name" autocomplete="name" maxlength="100" required>
-          <label for="email" style="position:absolute;left:-9999px">Email address</label>
-          <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="254" required>
+          <label for="email" class="sr-only">Email address</label>
+          <input id="email" name="email" type="email" placeholder="your-name@example.com" autocomplete="email" maxlength="254" required>
+          <input class="sr-only" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button type="submit">Notify me</button>
         </form>
-        <p class="note" id="note" role="status"></p>
+        <p class="note" id="note" role="status" aria-live="polite"></p>
+        <noscript><p class="note">Please enable JavaScript to join the list.</p></noscript>
       </section>
     </main>
 
@@ -129,59 +47,6 @@
   </div>
 
   <script src="config.js"></script>
-  <script>
-    // Cursor light: follows the pointer while it moves, fades out after it stops.
-    const light = document.getElementById('light');
-    let timer;
-    addEventListener('pointermove', (e) => {
-      light.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-      document.body.classList.add('moving');
-      clearTimeout(timer);
-      timer = setTimeout(() => document.body.classList.remove('moving'), 900);
-    });
-
-    // Signup: stores the email in Supabase (table "signups"). A database webhook
-    // then triggers the notify-signup function, which emails hello@ibsra.com.
-    const form = document.getElementById('signup');
-    const note = document.getElementById('note');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const cfg = window.IBSRA_CONFIG || {};
-      const name = form.name.value.trim();
-      const email = form.email.value.trim().toLowerCase();
-      const btn = form.querySelector('button');
-      if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
-        note.textContent = 'Signup is not connected yet. Please try again later.';
-        return;
-      }
-      btn.disabled = true;
-      note.textContent = '';
-      try {
-        const res = await fetch(cfg.SUPABASE_URL + '/rest/v1/signups', {
-          method: 'POST',
-          headers: {
-            apikey: cfg.SUPABASE_ANON_KEY,
-            Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY,
-            'Content-Type': 'application/json',
-            Prefer: 'return=minimal'
-          },
-          body: JSON.stringify({ name, email })
-        });
-        if (res.ok) {
-          note.textContent = 'Thanks, we will be in touch.';
-          form.reset();
-        } else if (res.status === 409) {
-          note.textContent = 'You are already on the list.';
-          form.reset();
-        } else {
-          note.textContent = 'Something went wrong. Please try again.';
-        }
-      } catch (err) {
-        note.textContent = 'Network error. Please try again.';
-      } finally {
-        btn.disabled = false;
-      }
-    });
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
