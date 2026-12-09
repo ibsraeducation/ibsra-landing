@@ -1,6 +1,6 @@
 # Setup: email signups in Supabase + notification to hello@ibsra.com
 
-1. **Create the table.** Supabase dashboard > SQL Editor > run `supabase/migrations/001_signups.sql`.
+1. **Create the table.** Supabase dashboard > SQL Editor > run `supabase/migrations/001_signups.sql`, then `002_add_name.sql`.
 2. **Connect the page.** Put your Project URL and anon public key (Project Settings > API) in `config.js`.
 3. **Email sender.** Create a Resend account, verify the `ibsra.com` domain, and create an API key.
 4. **Deploy the function** (Supabase CLI, from this folder):

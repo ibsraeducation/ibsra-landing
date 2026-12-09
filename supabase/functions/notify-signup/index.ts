@@ -14,7 +14,7 @@ Deno.serve(async (req) => {
     return new Response("ignored", { status: 200 });
   }
 
-  const { email, created_at } = payload.record;
+  const { name, email, created_at } = payload.record;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -24,8 +24,10 @@ Deno.serve(async (req) => {
     body: JSON.stringify({
       from: Deno.env.get("FROM_EMAIL") ?? "IBSRA <onboarding@resend.dev>",
       to: [TO],
-      subject: `New IBSRA signup: ${email}`,
-      text: `${email} joined the IBSRA list at ${created_at}.`,
+      subject: `New IBSRA signup: ${name ?? ""} <${email}>`,
+      text: `Name: ${name ?? "-"}
+Email: ${email}
+Joined: ${created_at}`,
     }),
   });
 
