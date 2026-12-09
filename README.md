@@ -15,7 +15,7 @@ Then visit http://localhost:8000.
 ## Files
 
 - `index.html`: the whole page (HTML, CSS and JS in one file)
-- `logo.jpg`: IBSRA logo used in the navbar
+- `logo.png`: IBSRA logo (transparent background) used in the navbar
 
 ## Notes
 
