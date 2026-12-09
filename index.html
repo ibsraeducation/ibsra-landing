@@ -48,17 +48,11 @@
   .wrap { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
 
   header.nav {
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: flex-start;
     padding: 20px clamp(16px, 4vw, 48px);
     background: transparent;
   }
   .logo { height: 44px; width: auto; display: block; }
-  .nav-btn {
-    text-decoration: none; font-size: 14px; letter-spacing: .12em; text-transform: uppercase;
-    padding: 12px 20px; border: 1px solid rgba(227,196,138,.4); border-radius: 999px;
-    color: var(--gold); transition: background .3s ease, color .3s ease;
-  }
-  .nav-btn:hover { background: var(--gold); color: var(--navy); }
 
   main {
     flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -98,11 +92,7 @@
 
   /* ---------- Responsive ---------- */
   @media (max-width: 720px) {
-    .nav-btn { padding: 10px 14px; font-size: 12px; }
-    .form { width: 100%; }
-    .form input { flex: 1; min-width: 0; }
-  }
-
+  
   @media (prefers-reduced-motion: reduce) {
     .orb { animation: none; }
     .cursor-light { transition: none; }
@@ -117,7 +107,6 @@
   <div class="wrap">
     <header class="nav">
       <img class="logo" src="logo.png" alt="IBSRA">
-      <a class="nav-btn" href="#notify">Get notified</a>
     </header>
 
     <main>
@@ -137,6 +126,7 @@
     <footer>© IBSRA</footer>
   </div>
 
+  <script src="config.js"></script>
   <script>
     // Cursor light: follows the pointer while it moves, fades out after it stops.
     const light = document.getElementById('light');
@@ -148,11 +138,46 @@
       timer = setTimeout(() => document.body.classList.remove('moving'), 900);
     });
 
-    // Signup: front-end placeholder only, nothing is sent anywhere yet.
-    document.getElementById('signup').addEventListener('submit', (e) => {
+    // Signup: stores the email in Supabase (table "signups"). A database webhook
+    // then triggers the notify-signup function, which emails hello@ibsra.com.
+    const form = document.getElementById('signup');
+    const note = document.getElementById('note');
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      document.getElementById('note').textContent = 'Thanks, we will be in touch.';
-      e.target.reset();
+      const cfg = window.IBSRA_CONFIG || {};
+      const email = form.email.value.trim().toLowerCase();
+      const btn = form.querySelector('button');
+      if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY) {
+        note.textContent = 'Signup is not connected yet. Please try again later.';
+        return;
+      }
+      btn.disabled = true;
+      note.textContent = '';
+      try {
+        const res = await fetch(cfg.SUPABASE_URL + '/rest/v1/signups', {
+          method: 'POST',
+          headers: {
+            apikey: cfg.SUPABASE_ANON_KEY,
+            Authorization: 'Bearer ' + cfg.SUPABASE_ANON_KEY,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal'
+          },
+          body: JSON.stringify({ email })
+        });
+        if (res.ok) {
+          note.textContent = 'Thanks, we will be in touch.';
+          form.reset();
+        } else if (res.status === 409) {
+          note.textContent = 'You are already on the list.';
+          form.reset();
+        } else {
+          note.textContent = 'Something went wrong. Please try again.';
+        }
+      } catch (err) {
+        note.textContent = 'Network error. Please try again.';
+      } finally {
+        btn.disabled = false;
+      }
     });
   </script>
 </body>
