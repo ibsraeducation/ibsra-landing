@@ -21,32 +21,39 @@ if(i===0){
 }
 let cards=[pairCard(q,i,left,width),detailCard('Q'+(i+1)+' · Rules',q.r,left,width),detailCard('Q'+(i+1)+' · Data Quality',q.v,left,width),detailCard('Q'+(i+1)+' · Decision Output',q.o,left,width)];let bottom=n.offsetTop-30;for(const card of cards){card.style.top=(bottom-card.offsetHeight)+'px';bottom=card.offsetTop-19}let bus=n.offsetLeft+18,anchorY=n.offsetTop,upper=cards[cards.length-1].offsetTop+cards[cards.length-1].offsetHeight/2;path(QD,'M'+bus+' '+anchorY+' V'+upper);for(const card of cards){let yy=card.offsetTop+card.offsetHeight/2;path(QD,'M'+bus+' '+yy+' H'+card.offsetLeft)}if(focus){s=Math.min(1,stage.clientWidth/670);x=(stage.clientWidth-620*s)/2-n.offsetLeft*s;y=20-(cards[cards.length-1].offsetTop)*s;draw()}}
 world.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{if(!moved)showQ(+b.dataset.q,true)});document.getElementById('qHub').onclick=()=>{detail.style.display='none';showQ(0,true)};qLinks();showQ(0);window.addEventListener('resize',()=>{qLinks();showQ(selectedQ<0?0:selectedQ,false,q1Deep)});</script>
+
 <script id="liveAutoRefresh">
 (()=>{
  const state=()=>({q:selectedQ,x,y,s,deep:q1Deep});
- const restore=v=>{if(!v||!Number.isInteger(v.q)||v.q<0||v.q>6||![v.x,v.y,v.s].every(Number.isFinite))return;showQ(v.q,false,!!v.deep);x=v.x;y=v.y;s=Math.max(.05,Math.min(4,v.s));draw()};
+ const validState=v=>v&&Number.isInteger(v.q)&&v.q>=0&&v.q<=6&&[v.x,v.y,v.s].every(Number.isFinite);
+ const restore=v=>{if(!validState(v))return;showQ(v.q,false,!!v.deep);x=v.x;y=v.y;s=Math.max(.05,Math.min(4,v.s));draw()};
  if(window.__mapLiveChild){restore(window.__mapLiveState);parent.postMessage({kind:'stockout-live-ready'},'*');window.addEventListener('message',e=>{if(e.source===parent&&e.data?.kind==='stockout-live-state-request')parent.postMessage({kind:'stockout-live-state',value:state()},'*')});return}
- let sha='',busy=false,active=null,timer,delay=75000;
- const badge=document.createElement('span');badge.style.cssText='position:fixed;bottom:8px;right:8px;z-index:2147483647;background:#132942;color:white;font:11px Arial;border-radius:7px;padding:6px 9px;pointer-events:none';badge.textContent='● Auto refresh on';document.body.append(badge);
- function schedule(ms=delay){clearTimeout(timer);timer=setTimeout(check,ms)}
- function snapshot(){if(!active)return Promise.resolve(state());return new Promise(resolve=>{let finished=false;const end=v=>{if(finished)return;finished=true;clearTimeout(t);window.removeEventListener('message',receive);resolve(v)};const receive=e=>{if(e.source!==active.contentWindow||e.data?.kind!=='stockout-live-state')return;const v=e.data.value;if(v&&[v.x,v.y,v.s].every(Number.isFinite)&&Number.isInteger(v.q)&&v.q>=0&&v.q<=6)end(v)};window.addEventListener('message',receive);const t=setTimeout(()=>end(null),350);active.contentWindow.postMessage({kind:'stockout-live-state-request'},'*')})}
+ let sha='',busy=false,active=null,timer,unchanged=0,notBefore=0,remaining=null,resetAt=0,lastState=state(),lastChecked='',nextAt=0;
+ const badge=document.createElement('button');badge.type='button';badge.setAttribute('aria-label','Live update status; tap to check now');badge.style.cssText='position:fixed;bottom:12px;left:12px;z-index:2147483647;background:#132942;color:white;font:11px Arial;text-align:left;white-space:normal;max-width:58vw;border-radius:7px;padding:7px 9px;cursor:pointer;box-shadow:0 2px 8px #13294230';badge.textContent='● Live · starting';document.body.append(badge);
+ function label(status){badge.textContent='● Live'+(sha?' · '+sha.slice(0,6):'')+' · '+status;badge.title='Tap to check now'+(lastChecked?' | Last checked '+lastChecked:'')+(nextAt?' | Next check '+new Date(nextAt).toLocaleTimeString():'')+(remaining!==null?' | GitHub requests remaining '+remaining:'')}
+ function schedule(ms){clearTimeout(timer);const wait=Math.max(ms,notBefore-Date.now(),1000);nextAt=Date.now()+wait;timer=setTimeout(check,wait)}
+ function adaptive(){let ms=unchanged<=1?15000:unchanged<=3?45000:75000;if(remaining!==null&&remaining>5&&remaining<=15&&resetAt>Date.now())ms=Math.max(ms,Math.ceil((resetAt-Date.now())/(remaining-5)));return ms}
+ function rate(r){let v=r.headers.get('x-ratelimit-remaining'),rt=r.headers.get('x-ratelimit-reset');remaining=v===null?null:Number(v);resetAt=rt?Number(rt)*1000:0;if(remaining!==null&&remaining<=5&&resetAt>Date.now())notBefore=Math.max(notBefore,resetAt+2000)}
+ async function read(url){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),10000);try{return await fetch(url,{cache:'no-store',signal:ac.signal})}finally{clearTimeout(t)}}
+ function snapshot(){if(!active){lastState=state();return Promise.resolve(lastState)}return new Promise(resolve=>{let finished=false;const end=v=>{if(finished)return;finished=true;clearTimeout(t);window.removeEventListener('message',receive);if(validState(v))lastState=v;resolve(lastState)};const receive=e=>{if(e.source!==active.contentWindow||e.data?.kind!=='stockout-live-state')return;if(validState(e.data.value))end(e.data.value)};window.addEventListener('message',receive);const t=setTimeout(()=>end(null),700);active.contentWindow.postMessage({kind:'stockout-live-state-request'},'*')})}
  async function show(html,rev){
- const v=await snapshot();const next=document.createElement('iframe');next.title='Live stockout map';next.setAttribute('sandbox','allow-scripts');next.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;opacity:0;pointer-events:none;background:#f6f3ec';
+ const v=await snapshot(),next=document.createElement('iframe');next.title='Live stockout map';next.setAttribute('sandbox','allow-scripts');next.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483646;opacity:0;pointer-events:none;background:#f6f3ec';
  const init='<script>window.__mapLiveChild=true;window.__mapLiveState='+JSON.stringify(v)+';<'+ '/script>';
  const content=html.replace(/<head(?:\s[^>]*)?>/i,m=>m+init);if(content===html)throw Error('Invalid map');
- await new Promise((resolve,reject)=>{const cleanup=()=>{clearTimeout(t);window.removeEventListener('message',ready)};const ready=e=>{if(e.source!==next.contentWindow||e.data?.kind!=='stockout-live-ready')return;cleanup();next.style.opacity='1';next.style.pointerEvents='auto';if(active)active.remove();active=next;resolve()};window.addEventListener('message',ready);const t=setTimeout(()=>{cleanup();next.remove();reject(Error('Render timed out'))},8000);next.srcdoc=content;document.body.append(next)});
- sha=rev;badge.textContent='● Auto refresh · '+rev.slice(0,6);
+ await new Promise((resolve,reject)=>{const cleanup=()=>{clearTimeout(t);window.removeEventListener('message',ready)};const ready=e=>{if(e.source!==next.contentWindow||e.data?.kind!=='stockout-live-ready')return;cleanup();next.style.opacity='1';next.style.pointerEvents='auto';if(active)active.remove();active=next;resolve()};window.addEventListener('message',ready);const t=setTimeout(()=>{cleanup();next.remove();reject(Error('Render timed out'))},10000);next.srcdoc=content;document.body.append(next)});
+ sha=rev;
  }
  async function check(){
- if(busy)return;if(document.hidden){schedule();return}busy=true;
+ if(busy)return;if(document.hidden){schedule(adaptive());return}if(Date.now()<notBefore){label('rate limit · retry later');schedule(notBefore-Date.now());return}busy=true;label('checking…');
  try{
- const r=await fetch('https://api.github.com/repos/ibsraeducation/ibsra-landing/branches/stockout-map-preview?t='+Date.now(),{cache:'no-store'});
- if(!r.ok){const reset=Number(r.headers.get('x-ratelimit-reset'))*1000-Date.now();delay=Math.max(120000,Number.isFinite(reset)&&reset>0?reset+2000:0);throw Error('Branch unavailable')}
+ const r=await read('https://api.github.com/repos/ibsraeducation/ibsra-landing/branches/stockout-map-preview?t='+Date.now());rate(r);
+ if(!r.ok){if(r.status===403||r.status===429){const retry=r.headers.get('retry-after');const d=retry?Number(retry)*1000:0;notBefore=Math.max(Date.now()+120000,resetAt+2000,Date.now()+(Number.isFinite(d)?d:0));throw Error('GitHub rate limit '+r.status)}throw Error('GitHub HTTP '+r.status)}
  const rev=(await r.json()).commit?.sha;if(!/^[a-f0-9]{40}$/.test(rev))throw Error('Invalid revision');
- if(rev!==sha){const p=await fetch('https://raw.githubusercontent.com/ibsraeducation/ibsra-landing/'+rev+'/stockout-map.html',{cache:'no-store'});if(!p.ok)throw Error('Map unavailable');const html=await p.text();if(html.length>1000000||!html.includes('liveAutoRefresh')||!html.includes('Stockout'))throw Error('Invalid map');await show(html,rev)}
- delay=75000;
- }catch(e){badge.textContent='● Auto refresh · retry pending';delay=Math.max(120000,delay)}finally{busy=false;schedule()}
+ if(rev!==sha){const p=await read('https://raw.githubusercontent.com/ibsraeducation/ibsra-landing/'+rev+'/stockout-map.html');if(!p.ok)throw Error('Map HTTP '+p.status);const html=await p.text();if(html.length>1000000||!html.includes('liveAutoRefresh')||!html.includes('Stockout'))throw Error('Invalid map');await show(html,rev);unchanged=0}else unchanged++;
+ lastChecked=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});schedule(adaptive());label('checked '+lastChecked);
+ }catch(e){schedule(Math.max(60000,adaptive()));label((e.message||'connection failed')+' · retrying')}finally{busy=false}
  }
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy)schedule(1000)});schedule(10000);
+ badge.onclick=()=>{if(busy)return;if(Date.now()<notBefore){label('rate limit · retry later');return}clearTimeout(timer);check()};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy)schedule(1000)});schedule(3000);
 })();
 </script></body></html>
